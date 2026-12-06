@@ -2,6 +2,7 @@
 
 import sys
 from itertools import product as choose
+from collections import deque
 
 buttons = [button.strip("[]") for button in input().split()]
 
@@ -9,7 +10,7 @@ all_presses  = [_ for _ in choose(buttons, repeat=1)]
 all_presses += [_ for _ in choose(buttons, repeat=2)]
 all_presses += [_ for _ in choose(buttons, repeat=3)]
 
-def execute(display, button):
+def press(display, button):
     # button is a regular number
 
     try:
@@ -54,14 +55,14 @@ def execute(display, button):
     sys.exit(1)
 
 displays = set([0])
+queue = deque(displays)
 
-while True:
-    snapshot = displays.copy()
-    for display in snapshot:
-        for button in buttons:
-            displays.add(execute(display, button))
-
-    if len(displays) == len(snapshot):
-        break
+while queue:
+    display = queue.pop()
+    for button in buttons:
+        new_display = press(display, button)
+        if new_display not in displays:
+            queue.append(new_display)
+            displays.add(new_display)
 
 print(sum(displays))

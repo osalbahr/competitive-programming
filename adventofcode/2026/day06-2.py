@@ -7,11 +7,7 @@ from operator import add, sub
 given_coordinates = {
     "1": (47, 30),
     "2": (29, 59),
-}
-
-given_coordinates = {
-    "1": (11, 20),
-    "2": (10, 22),
+    "3": (56, 35),
 }
 
 edge_list = {}
@@ -82,34 +78,50 @@ while True:
 
     grid.append(next_layer)
 
-original_coordinates = {}
+def rotate90(v):
+    return (-v[1], v[0])
 
-for i in range(len(grid)):
-    for j in range(len(grid[0])):
-        original_coordinates[grid[i][j]] = (i, j)
+for grid in [grid, grid[::-1]]:
+    original_coordinates = {}
 
-shift = tuple(map(sub, given_coordinates["1"], original_coordinates["1"]))
+    for i in range(len(grid)):
+        for j in range(len(grid[0])):
+            original_coordinates[grid[i][j]] = (i, j)
 
-shifted_coordinates = {}
+    shift = tuple(map(sub, given_coordinates["1"], original_coordinates["1"]))
 
-for id, coordinates in original_coordinates.items():
-    shifted_coordinates[id] = tuple(map(add, coordinates, shift))
+    shifted_coordinates = {}
 
-v = tuple(map(sub, shifted_coordinates["2"], shifted_coordinates["1"]))
+    for id, coordinates in original_coordinates.items():
+        shifted_coordinates[id] = tuple(map(add, coordinates, shift))
 
-rotations = 0
-for _ in range(4):
-    if tuple(map(add, shifted_coordinates["1"], v)) == given_coordinates["2"]:
-        break
+    v2 = tuple(map(sub, shifted_coordinates["2"], shifted_coordinates["1"]))
+    v3 = tuple(map(sub, shifted_coordinates["3"], shifted_coordinates["1"]))
 
-    v = (-v[1], v[0])
-    rotations += 1
+    rotations = 0
+    found = False
+    for _ in range(4):
+        if (
+            tuple(map(add, shifted_coordinates["1"], v2)) == given_coordinates["2"]
+            and tuple(map(add, shifted_coordinates["1"], v3)) == given_coordinates["3"]
+        ):
+            found = True
+            break
 
-print(rotations)
+        v2 = rotate90(v2)
+        v3 = rotate90(v3)
+        rotations += 1
 
-v2 = tuple(map(sub, shifted_coordinates["7"], shifted_coordinates["1"]))
+    if found:
+        # (x, y) -> id
+        final_grid = {}
+        for row in grid:
+            for id in row:
+                v = tuple(map(sub, shifted_coordinates[id], shifted_coordinates["1"]))
+                for _ in range(rotations):
+                    v = rotate90(v)
+                final_grid[tuple(map(add, shifted_coordinates["1"], v))] = id
 
-for _ in range(rotations):
-    v2 = (-v2[1], v2[0])
-
-print(tuple(map(add, shifted_coordinates["7"], v2)))
+        for location, id in final_grid.items():
+            if id == "2026":
+                print(*location, sep=",")
